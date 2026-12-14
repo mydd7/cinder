@@ -167,5 +167,5 @@ run()
     }
     if (mounted) execFileSync("hdiutil", ["detach", path.join(root, "mount")], { stdio: "inherit" });
     assert.equal(path.dirname(root), fs.realpathSync(os.tmpdir()));
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
   });
