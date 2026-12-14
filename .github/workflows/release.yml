@@ -53,7 +53,7 @@ jobs:
             command: build:win
             artifact: installers-windows
             path: release/Cinder-Setup-*.exe
-          - os: macos-latest
+          - os: macos-15
             command: build:mac -- --arm64
             artifact: installers-macos-arm64
             path: release/*.dmg
