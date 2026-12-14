@@ -33,7 +33,7 @@ Fixtures must be synthetic. Keep personal logs, credentials, app data and diagno
 
 Commit `package-lock.json` with dependency changes. Run `npm audit`, verification and smoke tests after updating packages.
 
-The minimatch override targets versions 9 and 10 used by the packaging tools. Older dependants use a different API; keep that distinction when changing the override.
+The overrides keep electron-builder 26 on patched dependencies. Leave minimatch 5 alone because its callers use the older API. The rimraf override is limited to the unused Squirrel installer chain. Cinder builds with NSIS. Recheck these overrides when upgrading electron-builder.
 
 ## Builds
 

@@ -1,7 +1,7 @@
 {
   "name": "cinder",
   "productName": "Cinder",
-  "version": "3.4.5",
+  "version": "3.4.6",
   "private": true,
   "author": "Cinder",
   "license": "MIT",
@@ -45,21 +45,21 @@
   },
   "devDependencies": {
     "@base-ui/react": "^1.9.0",
-    "@electron/asar": "^3.4.1",
+    "@electron/asar": "^4.3.4",
     "@hugeicons/core-free-icons": "^4.3.0",
     "@hugeicons/react": "^1.1.10",
     "@tanstack/react-virtual": "^3.14.26",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
-    "electron": "^43.4.1",
-    "electron-builder": "^26.15.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "26.18.1",
     "knip": "^6.45.0",
     "prettier": "^3.9.10",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "typescript": "^7.0.2",
-    "vite": "^8.2.2"
+    "vite": "^8.4.3"
   },
   "build": {
     "appId": "app.local.cinder",
@@ -120,6 +120,13 @@
     }
   },
   "overrides": {
-    "minimatch@>=9.0.0 <11.0.1": "^11.0.1"
+    "minimatch@>=7 <11.0.10": "^11.0.13",
+    "@electron/asar": "$@electron/asar",
+    "@electron/universal": "^3.0.6",
+    "global-agent": "^4.1.10",
+    "tar": "^8.1.8",
+    "temp": {
+      "rimraf": "^6.1.5"
+    }
   }
 }

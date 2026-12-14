@@ -56,7 +56,7 @@ app.on("browser-window-created", (_event, window) => {
     async function waitFor(code, timeout = 20000) {
       const end = Date.now() + timeout;
       while (Date.now() < end) {
-        if (await evaluate(code)) return;
+        if (await evaluate(`Promise.resolve(${code}).then(Boolean)`)) return;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       throw new Error("Timed out: " + code);

@@ -22,6 +22,8 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - if: runner.os == 'Linux'
+        run: npm audit --audit-level=high
       - run: npm run verify
       - if: runner.os == 'Linux'
         name: Configure Electron sandbox
