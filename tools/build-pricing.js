@@ -250,6 +250,20 @@ function validate(data) {
   return problems;
 }
 
+function retainHistoricalRates(current, previous) {
+  for (const group of ["flat", "qualified"]) {
+    for (const [model, old] of Object.entries(previous[group])) {
+      const rate = current[group][model];
+      if (!Object.hasOwn(current[group], model)) {
+        current[group][model] = old;
+      } else if (rate.in === old.in && rate.out === old.out) {
+        current[group][model] = { ...old, ...rate };
+      }
+    }
+  }
+  return current;
+}
+
 async function main() {
   process.stdout.write("fetching LiteLLM + models.dev ...\n");
   const [litellm, modelsdev] = await Promise.all([fetchJson(LITELLM_URL), fetchJson(MODELSDEV_URL)]);
@@ -264,6 +278,7 @@ async function main() {
     process.exit(1);
   }
 
+  if (fs.existsSync(OUT)) retainHistoricalRates(data, inflate(JSON.parse(fs.readFileSync(OUT, "utf8"))));
   writeOut(data);
 }
 
@@ -342,4 +357,4 @@ if (require.main === module && process.argv.includes("--repack")) {
   });
 }
 
-module.exports = { build, validate, intern, inflate };
+module.exports = { build, validate, intern, inflate, retainHistoricalRates };
