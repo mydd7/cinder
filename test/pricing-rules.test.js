@@ -9,6 +9,44 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const catalog = { flat: { base: { in: 2, out: 5, cr: 1 } } };
+test("catalog refresh keeps retired models and missing tiers without overriding new prices", () => {
+  const { retainHistoricalRates, intern } = require("../tools/build-pricing");
+  const old = { in: 2, out: 10, cr: 0.1, fast: { in: 4, out: 20 } };
+  const previous = { flat: { retired: old, updated: old }, qualified: { "vendor/model": old } };
+  const next = { flat: { updated: { in: 0, out: 0 } }, qualified: { "vendor/model": { in: 2, out: 10, cr: 0 } } };
+  const prices = createPricing(intern(retainHistoricalRates(next, previous)));
+  assert.equal(prices.priceFor("retired").in, 2);
+  assert.equal(prices.priceFor("updated").in, 0);
+  assert.equal(prices.priceFor("updated", "", "", "", "fast").known, false);
+  assert.equal(prices.priceFor("model", "vendor").cacheRead, 0);
+  assert.equal(prices.priceFor("model", "vendor", "", "", "fast").out, 20);
+});
+
+test("Codex sessions use bundled standard, fast and ultrafast token prices", () => {
+  for (const [model, standard, speeds] of [
+    ["gpt-6.2-sol", 12.1, ["standard", "fast", "ultrafast"]],
+    ["gpt-6.2-astra", 48.4, ["standard", "fast", "ultrafast"]],
+    ["gpt-6.3-astra", 48.4, ["standard", "fast"]]
+  ]) {
+    for (const [index, speed] of speeds.entries()) {
+      const collector = new Collector();
+      collector.add({
+        ts: "2026-12-13",
+        source: "codex",
+        provider: "openai",
+        model,
+        speed,
+        input: 1e6,
+        output: 1e6,
+        cacheRead: 1e6
+      });
+      const [entry] = collector.result().entries;
+      assert.equal(entry.unpriced, 0);
+      assert.ok(Math.abs(entry.cost - standard * (index + 1)) < 1e-8, model + " " + speed);
+    }
+  }
+});
+
 test("only the cache write tiers used by the request need a price", () => {
   const prices = createPricing({ flat: { base: { in: 2, out: 5, cw1h: 4 } } });
   const collector = new Collector(prices);

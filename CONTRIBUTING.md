@@ -25,7 +25,7 @@ Fixtures must be synthetic. Keep personal logs, credentials, app data and diagno
 
 ## Pricing and assets
 
-`npm run pricing` refreshes `pricing-data.json` from LiteLLM and models.dev. Review the generated changes and run the pricing tests. Preserve explicit zero prices and flag unknown rates instead of guessing them.
+`npm run pricing` refreshes `pricing-data.json` from LiteLLM and models.dev. It keeps retired model IDs for older sessions. Missing cache and speed rates carry over only when the base input and output prices match. Explicit prices, including zero, take precedence. Review the generated changes and run the pricing tests.
 
 `npm run icons` regenerates the app icons from `tools/make-icons.js`. Fonts and icons are bundled locally.
 
