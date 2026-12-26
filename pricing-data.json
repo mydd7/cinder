@@ -28345,6 +28345,7 @@
     "claude-opus-5-5@default": 318,
     "claude-opus-5-5@eu": 487,
     "claude-opus-5-5@us": 487,
+    "claude-opus-5-6": 318,
     "claude-opus-5-fast": 315,
     "claude-opus-5-thinking": 1013,
     "claude-opus-5.5": 1011,

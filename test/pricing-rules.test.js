@@ -203,3 +203,10 @@ test("inherited object properties cannot masquerade as free model prices", () =>
     assert.equal(pricing.hasRate(model), false);
   }
 });
+
+test("Claude Opus 5.6 uses Anthropic standard prices per million tokens", () => {
+  const prices = createPricing(require("../pricing-data.json"));
+  const rate = prices.priceFor("claude-opus-5-6", "anthropic", "", "claude");
+  assert.equal(rate.known, true);
+  assert.deepEqual([rate.in, rate.out, rate.cacheRead, rate.cacheWrite, rate.cacheWrite1h], [4, 20, 0.2, 5, 8]);
+});
