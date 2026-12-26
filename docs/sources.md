@@ -1,5 +1,7 @@
 # Source paths
 
+JSONL readers split records on CR or LF and preserve Unicode line and paragraph separators inside JSON strings.
+
 Overrides replace the default roots. They accept comma- or semicolon-separated paths and expand `~/`. Restart Cinder after changing an environment variable. Directory scans skip symlinks.
 
 XDG data defaults to `~/.local/share`; XDG config defaults to `~/.config`. Application data means Windows AppData, macOS `~/Library/Application Support`, or the corresponding XDG directory on Linux.

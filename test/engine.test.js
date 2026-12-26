@@ -272,6 +272,20 @@ test("JSONL handles CRLF, malformed and truncated records without dropping valid
   assert.deepEqual(records, [{ id: 1 }, { id: 2 }]);
 });
 
+test("JSONL preserves Unicode separators inside strings across stream chunks", async (t) => {
+  const file = path.join(temporary(t), "unicode.jsonl");
+  const expected = [{ text: "a\u2028b\u2029c" }, { text: "x".repeat(70000) + "\u2028end" }];
+  fs.writeFileSync(file, expected.map((record) => JSON.stringify(record)).join("\n"));
+  const records = [];
+  await lines(
+    file,
+    (record) => records.push(record),
+    null,
+    () => assert.fail("Unexpected malformed JSON")
+  );
+  assert.deepEqual(records, expected);
+});
+
 test("atomic JSON writes preserve sparse arrays and leave old data intact on encoding failure", (t) => {
   const dir = temporary(t),
     file = path.join(dir, "snapshot.json");
