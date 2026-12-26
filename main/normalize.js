@@ -61,12 +61,12 @@ class Collector {
     if (!dir) return;
     this.cachePath = path.join(dir, "scan-cache.json");
     const saved = json(this.cachePath);
-    if (saved?.v === 6) this.cacheIn = saved.files || {};
+    if (saved?.v === 7) this.cacheIn = saved.files || {};
   }
   saveCache() {
     if (!this.cachePath) return;
     try {
-      writeJsonFile(this.cachePath, { v: 6, files: this.cacheOut });
+      writeJsonFile(this.cachePath, { v: 7, files: this.cacheOut });
     } catch (error) {
       this.diagnostics.push({ source: "cache", message: error.message });
     }

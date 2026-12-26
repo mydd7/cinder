@@ -32,9 +32,17 @@ Pi also accepts `PI_CODING_AGENT_SESSION_DIR`, then `PI_CODING_AGENT_DIR`. `PI_A
 
 Cursor transcripts come from `~/.cursor/projects/**/agent-transcripts`. Set `CURSOR_PROJECTS_DIR` to change that root. Local Cursor history provides request and tool counts without token totals; [account billing](limits.md) supplies separate token data.
 
-For missing initial Codex speed settings, Cinder can read T3's local model-selection projection at `~/.t3/userdata/statev2.sqlite`. Set `CINDER_T3_HOME` for another home. This reads model selections, not conversations. Native transcript settings take precedence.
-
 Muse requires its actual home directory. Cinder reads runtime session payloads 1 and 3 without starting the Muse SDK.
+
+## T3 Code
+
+Cinder supplements Claude and Codex usage from `~/.t3/userdata/usage-scan-cache-v18.json` and Antigravity from `usage-antigravity-cache-v1.json` in the same folder. Set `CINDER_T3_HOME` to change the T3 root. An explicit provider history override disables the supplement for that provider.
+
+These local caches can retain usage for deleted transcripts, compressed Codex sessions and alternate Claude profiles. Cinder reads usage metadata on each scan and groups cache-only records under the T3 Code project. It does not import conversation text or reconstruct tool calls. Native files take priority. Cinder checks request IDs, Antigravity aliases and native Codex session IDs to avoid counting the same history twice. A partial native Codex session can therefore hide older cached events for that session. Unknown cache versions are ignored.
+
+For Codex transcripts with inherited history, the first available per-request count avoids charging the parent thread's cumulative usage again.
+
+For missing initial Codex speed settings, Cinder can read T3's local model-selection projection at `~/.t3/userdata/statev2.sqlite`. This reads model selections, not conversations. Native transcript settings take precedence.
 
 ## Calls and databases
 

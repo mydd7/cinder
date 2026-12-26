@@ -1,3 +1,4 @@
+const { collectT3Usage } = require("./t3-usage");
 const { Collector } = require("./normalize");
 const sources = require("./sources");
 const catalog = sources.map(({ id, label }) => ({ id, label }));
@@ -39,6 +40,7 @@ async function collect(cacheDir, report = () => {}) {
   label = "";
   progress(true);
   collector.saveCache();
+  collectT3Usage(collector);
   return { ...collector.result(), catalog };
 }
 module.exports = { collect };
