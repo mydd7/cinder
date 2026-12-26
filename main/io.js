@@ -1,7 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { createInterface } = require("node:readline");
 const HOME = os.homedir();
 const num = (value) => Math.max(0, Number.isFinite(Number(value)) ? Number(value) : 0);
 const basename = (value) =>
@@ -61,24 +60,27 @@ function files(root, match = () => true) {
 }
 async function lines(file, receive, filter, onMalformed) {
   const input = fs.createReadStream(file, { encoding: "utf8" });
-  const reader = createInterface({ input, crlfDelay: Infinity });
   let malformed = 0;
-  try {
-    for await (const line of reader) {
-      if (!line.trim() || (filter && !filter(line))) continue;
-      let record;
-      try {
-        record = JSON.parse(line.replace(/^\uFEFF/, ""));
-      } catch {
-        malformed++;
-        continue;
-      }
-      if (record && typeof record === "object") receive(record);
+  function parse(line) {
+    if (!line.trim() || (filter && !filter(line))) return;
+    let record;
+    try {
+      record = JSON.parse(line.replace(/^\uFEFF/, ""));
+    } catch {
+      malformed++;
+      return;
     }
-  } finally {
-    reader.close();
-    input.destroy();
+    if (record && typeof record === "object") receive(record);
   }
+  // JSON strings may contain literal U+2028 and U+2029, which readline splits.
+  let pending = "";
+  for await (const chunk of input) {
+    const parts = chunk.split(/\r\n|[\r\n]/);
+    parts[0] = pending + parts[0];
+    pending = parts.pop();
+    for (const line of parts) parse(line);
+  }
+  if (pending) parse(pending);
   if (malformed) onMalformed?.(malformed);
 }
 async function parallel(items, count, visit) {

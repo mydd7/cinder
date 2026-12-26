@@ -50,7 +50,10 @@ function parseRecord(source, record, file, state = {}) {
     state.model = record.payload.model || state.model;
     state.cwd = record.payload.cwd || state.cwd;
     if (record.type === "turn_context") state.turn = record.payload.turn_id;
-    if (record.type === "session_meta") state.session = record.payload.id || state.session;
+    if (record.type === "session_meta") {
+      state.session = record.payload.id || state.session;
+      state.inherited = Boolean(record.payload.history_base?.thread_id);
+    }
     return [];
   }
   const common = base(source, record, file);
@@ -109,7 +112,12 @@ function parseRecord(source, record, file, state = {}) {
       const next = [num(totals.input_tokens), num(totals.cached_input_tokens), num(totals.output_tokens)];
       const previous = state.totals || [0, 0, 0];
       const reset = next[0] < previous[0] || next[2] < previous[2];
-      const delta = next.map((value, index) => Math.max(0, value - (reset ? 0 : previous[index])));
+      // A paginated fork starts with the parent's cumulative counters.
+      const last = payload.info.last_token_usage;
+      const delta =
+        state.inherited && !state.totals && last?.input_tokens != null && last?.output_tokens != null
+          ? [num(last.input_tokens), num(last.cached_input_tokens), num(last.output_tokens)]
+          : next.map((value, index) => Math.max(0, value - (reset ? 0 : previous[index])));
       state.totals = next;
       const cached = Math.min(delta[0], delta[1]);
       return [

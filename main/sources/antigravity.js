@@ -69,6 +69,26 @@ function decode(bytes, generation = false) {
   }
   return record;
 }
+function resolveModel(model) {
+  const provider = /^claude/.test(model)
+    ? "anthropic"
+    : /^gemini|^gemma/.test(model)
+      ? "gemini"
+      : /^gpt|^o[134]/.test(model)
+        ? "openai"
+        : "antigravity";
+  if (!hasRate(model, provider)) {
+    let candidate = model;
+    while (/-(a|b|low|medium|high|default)$/.test(candidate)) {
+      candidate = candidate.replace(/-(a|b|low|medium|high|default)$/, "");
+      if (hasRate(candidate, provider)) {
+        model = candidate;
+        break;
+      }
+    }
+  }
+  return { model, provider };
+}
 async function collect(collector) {
   const databases = sourceRoots("antigravity").flatMap((root) =>
     files(path.join(root, "conversations"), (f) => f.endsWith(".db"))
@@ -97,29 +117,12 @@ async function collect(collector) {
       for (const row of steps || []) records.push(decode(Buffer.from(row.m, "hex")));
       for (const record of records)
         for (const tokens of record.usages) {
-          let model = models.get(tokens.identity) || record.model || `antigravity-model-${tokens.modelId}`;
-          const provider = /^claude/.test(model)
-            ? "anthropic"
-            : /^gemini|^gemma/.test(model)
-              ? "gemini"
-              : /^gpt|^o[134]/.test(model)
-                ? "openai"
-                : "antigravity";
-          if (!hasRate(model, provider)) {
-            let candidate = model;
-            while (/-(a|b|low|medium|high|default)$/.test(candidate)) {
-              candidate = candidate.replace(/-(a|b|low|medium|high|default)$/, "");
-              if (hasRate(candidate, provider)) {
-                model = candidate;
-                break;
-              }
-            }
-          }
+          const model = models.get(tokens.identity) || record.model || `antigravity-model-${tokens.modelId}`;
+          const resolved = resolveModel(model);
           out.add({
             ...tokens,
             source: "antigravity",
-            provider,
-            model,
+            ...resolved,
             ts: record.ts,
             session: basename(file).replace(/\.db$/, ""),
             dedup: tokens.identity
@@ -127,4 +130,4 @@ async function collect(collector) {
         }
     });
 }
-module.exports = { id: "antigravity", label: "Antigravity", collect, fields, decode };
+module.exports = { id: "antigravity", label: "Antigravity", collect, fields, decode, resolveModel };
